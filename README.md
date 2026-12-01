@@ -1,0 +1,150 @@
+<div align="center">
+
+# PreludeVLA
+
+### Which Visual Reader for Early Task Intention? A Five-Dataset Comparison, an Ego–Exo LIBERO-Goal Dataset, and Intention-Token Conditioning for SmolVLA
+
+[![Policy](https://img.shields.io/badge/policy-SmolVLA-8a2be2?style=flat-square)](#intention-token-on-libero-10)
+[![Encoders](https://img.shields.io/badge/readers-SigLIP%20%2B%20VideoMAE-orange?style=flat-square)](#five-dataset-visual-reader-comparison)
+[![Protocol](https://img.shields.io/badge/protocol-pre--registered-informational?style=flat-square)](#evaluation-protocol)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
+
+</div>
+
+---
+
+## Overview
+
+A collaborative robot that assists before being spoken to faces two coupled questions:
+1. **Which frozen visual reader recognises the human's task early — and is it reading motion or just the scene?**
+2. **How can a recognised goal enter a Vision–Language–Action (VLA) policy when the instruction slot is empty?**
+
+**PreludeVLA** addresses both under a unified, pre-registered protocol:
+- **Stage 1 (Early Task Reader):** We compare per-frame image features (**SigLIP so400m**), video features (**VideoMAE-SSv2**, **I3D**), **direct concatenation**, **late fusion**, and a learned **Adaptive Causal Fusion (ACF)** module across **five datasets** that vary widely in how much the static scene reveals the task, always paired with a **scene-only control (S)**.
+- **Ego–Exo LIBERO-Goal Dataset:** We release metadata and annotations for **120 synchronized top-down + chest-mounted clips** of the 10 LIBERO-Goal tasks performed on one shared table (`data/libero_goal_ego_exo/labels.csv`).
+- **Stage 2 (Intention-Token Policy):** We inject the recognised task into **SmolVLA** via a single linear **Intention Adapter** (`1152 → 960`, ~0.25% of policy parameters) placed in the prefix while leaving the language instruction empty.
+
+---
+
+## Key Results
+
+### 1. Five-Dataset Visual Reader Comparison
+
+Frozen features + inner-CV linear classifier, held-out people/scenes/blocks, balanced accuracy (%) for EgoIntent/Breakfast/HABIT and accuracy (%) for LIBERO-10 and Shared-Table Human videos.
+
+| Reader | LIBERO-10 (`p=25`) | Shared Tables (`p=25` / `p=50`) | EgoIntent (`p=50`) | Breakfast (`p=25`) | HABIT Donut (`end-1s`, robot / head) |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Chance | 10.0 | 44.4 | 10.0 | 10.0 | 25.0 |
+| Scene only (SigLIP S) | 91.0 | 42.0 | 11.2 | 30.4 | 27.8 / 27.4 |
+| SigLIP per-frame (S+M) | **99.5** | 71.6 (74.1) | 10.4 | 40.9 | 26.3 / 47.0 |
+| VideoMAE-SSv2 | — | **79.0** (**75.3**) | **11.9** | 34.0 | 66.7 / **73.3** |
+| I3D | — | — | — | 25.8 | — |
+| Concat (SigLIP + I3D) | — | — | — | 37.4 | — |
+| **Concat (SigLIP + VideoMAE)** | — | — | — | **43.1** | 58.6 / 69.4\* |
+| Late fusion (SigLIP + VideoMAE) | — | — | — | — | 69.1\* |
+| ACF (learned causal gate) | — | — | — | *in progress* | 31.2 / 44.8\* |
+
+*\*Right-hand HABIT cell uses both robot and head cameras. Sources: [`stage18_scene_motion_ego`](results/stage18_scene_motion_ego/bang_3x3.md), [`stage19_temporal`](results/stage19_temporal/bang_so_sanh.md), [`stage23b_siglip`](results/stage23b_siglip/bang_so_sanh.md), [`stage24_videomae_breakfast`](results/stage24_videomae_breakfast/summary.md), [`stage27_acf_donut`](results/stage27_acf_donut/summary.md).*
+
+**Takeaways:**
+- **No single encoder wins everywhere.** VideoMAE dominates pure gesture recognition on HABIT (73.3% vs. 47.0% for SigLIP), whereas SigLIP outperforms VideoMAE on Breakfast where objects cue the dish (40.9% vs. 34.0%, `−7.0 [−12.1, −1.7]`).
+- **Direct concatenation (SigLIP + VideoMAE) is the most stable choice** (43.1% on Breakfast at `p=25`, 53.5% at `p=50`; 69.4% on HABIT), whereas learned **ACF overfits small datasets** (44.8% on HABIT, `−28.5` vs. VideoMAE, `−24.6` vs. concat). Concatenating SigLIP + I3D does not improve over SigLIP on Breakfast (37.4%, [`stage24_fusion_breakfast`](results/stage24_fusion_breakfast/summary.md)).
+- **Post-contact recognition, not pre-contact anticipation.** On our shared-table human videos, all tested inputs stay near chance (42–49% vs. 44.4% chance) before first hand–object contact; predictions stabilize `0.5–1.25 s` after contact ([`stage16_scene_motion`](results/stage16_scene_motion/accuracy.csv)).
+
+---
+
+### 2. Intention Token on LIBERO-10
+
+All rows evaluated on the exact same **300 paired units** (10 tasks × 30 initial states, seeds `1000 + e`, 520 max steps). Under the **official training recipe** (40 LIBERO tasks, 1,693 demos, 8-D state, 2 cameras, frozen SmolVLM2, 25k steps, batch 32; [`train_official`](results/train_official/summary.md)):
+
+| Policy | Goal Input | Official Recipe (25k) | Old Config (25k) |
+|---|---|:-:|:-:|
+| SmolVLA (baseline) | Exact instruction | **119 / 300** (39.7%) | 55 / 300 (18.3%) |
+| SmolVLA (baseline) | Empty instruction | 0 / 300 (0.0%) | 0 / 300 (0.0%) |
+| SmolVLA (baseline) | Paraphrased instruction | 13 / 300 (4.3%) | 1 / 300 (0.3%) |
+| SmolVLA (baseline) | Goal-state phrasing (`"I want ..."`) | 17 / 300 (5.7%) | 1 / 300 (0.3%) |
+| **PreludeVLA** (empty instruction) | **Token: exact task** | **97 / 300** (32.3%) | 52 / 300 (17.3%) |
+| **PreludeVLA** (empty instruction) | **Token: paraphrased** | **85 / 300** (28.3%) | 52 / 300 (17.3%) |
+| **PreludeVLA** (empty instruction) | **Token: goal-state phrasing** | **76 / 300** (25.3%) | 44 / 300 (14.7%) |
+| **PreludeVLA** (empty instruction) | Token: wrong task | 0 / 300 (0.0%) | 3 / 300 (1.0%) |
+| Public `lerobot/smolvla_libero` | Exact instruction | 145 / 300 (48.3%) | — |
+
+**Paired comparisons (official recipe, 10,000-bootstrap 95% CI):**
+- Correct token vs. wrong token: **`+32.3 pp [+27.0, +37.7]`** (97 / 0, PASS).
+- Correct token vs. exact instruction: **`−7.3 pp [−13.0, −1.7]`** (26 / 48) — the token does **not** replace an exact instruction when the user speaks the trained wording.
+- Paraphrased goal via token vs. via instruction slot: **`+24.0 pp [+18.7, +29.3]`** (77 / 5); goal-state phrasing: **`+19.7 pp [+14.0, +25.3]`** (74 / 15).
+
+Closed-loop video → intention → token → robot evaluation (299 episodes, old 25k config; [`stage12_end_to_end`](results/stage12_end_to_end/)): supervised classifier `C` reaches **51/299**, training-free matcher `F` reaches **35/299** (and **50/299** with simulated confidence-based clarification on 17.1% of episodes), while wrong token gives **3/299**.
+
+---
+
+### 3. Ego–Exo LIBERO-Goal Dataset
+
+<p align="center">
+  <img src="docs/assets/fig_goal_ego_exo.jpg" width="95%" alt="Ego-exo LIBERO-Goal examples (G04 vs G03)">
+  <br><em>Top: G04 (bowl on stove). Bottom: G03 (bowl on plate). Each cell shows synchronized top-down (left) and chest-mounted (right) views at idle, contact, disambiguation, and completion.</em>
+</p>
+
+See [`data/libero_goal_ego_exo/README.md`](data/libero_goal_ego_exo/README.md) and [`data/libero_goal_ego_exo/labels.csv`](data/libero_goal_ego_exo/labels.csv) for the full 120-clip metadata and manual contact/disambiguation timestamps.
+
+---
+
+## Repository Structure
+
+```text
+PreludeVLA/
+├── policies/
+│   ├── intention/         # Linear Intention Adapter (1152 → 960)
+│   └── smolvla/           # SmolVLA extended with optional prefix intention token
+├── datasets/              # Dataset adapters (EgoIntent, LIBERO helpers)
+├── vlia_data/             # LIBERO intention-token dataset wrappers
+├── envs/                  # LIBERO evaluation environment wrappers
+├── config/                # Task and suite YAML/JSON configs
+├── data/
+│   └── libero_goal_ego_exo/   # 120-clip ego–exo LIBERO-Goal labels & schema
+├── scripts/               # Reproducible experiment & analysis scripts + unit tests
+├── results/               # Pre-registrations, summary tables, CSVs, and configs
+└── docs/assets/           # Paper & README figures
+```
+
+---
+
+## Installation & Quick Check
+
+```bash
+pip install -e .
+# For LIBERO training and rollouts, install LeRobot with SmolVLA extras:
+# git clone https://github.com/huggingface/lerobot.git && pip install -e "lerobot[smolvla]"
+```
+
+Run the data-free self-test:
+```bash
+python scripts/test_stage12.py
+```
+
+---
+
+## Evaluation Protocol
+
+Every main experiment follows a pre-registered protocol (`results/prereg_*.md` and `results/*/PREREG.md`):
+- **Grouped splits only:** split by video, person, scene, or recording block — never by frame.
+- **Nested cross-validation:** all hyperparameters and model configurations are selected inside training folds only.
+- **Clustered / paired bootstrap:** 10,000 resamples at the person, video, block, or paired-episode level.
+- **Scene-only controls:** every visual reader benchmark is paired with a scene-only baseline (`S`).
+
+---
+
+## Citation
+
+```bibtex
+@misc{preludevla2026,
+  title  = {Which Visual Reader for Early Task Intention? A Five-Dataset Comparison and an Ego--Exo LIBERO-Goal Dataset},
+  author = {Vu Thi Thu Trang},
+  year   = {2026},
+  note   = {PreludeVLA project}
+}
+```
+
+## License
+
+[MIT](LICENSE)

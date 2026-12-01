@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+
+# Large data, caches, and checkpoints (not tracked in git)
+hf_cache/
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.mp4
+*.avi
+*.mov
+*.MOV
+*.zip
+*.tar.gz
