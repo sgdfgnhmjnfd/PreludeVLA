@@ -2,7 +2,7 @@
 
 # PreludeVLA
 
-### Which Visual Reader for Early Task Intention? A Five-Dataset Comparison, an Ego–Exo LIBERO-Goal Dataset, and Intention-Token Conditioning for SmolVLA
+### Visual Readers for Early Human Intention Recognition in Instruction-Free Vision–Language–Action Policies
 
 [![Policy](https://img.shields.io/badge/policy-SmolVLA-8a2be2?style=flat-square)](#intention-token-on-libero-10)
 [![Encoders](https://img.shields.io/badge/readers-SigLIP%20%2B%20VideoMAE-orange?style=flat-square)](#five-dataset-visual-reader-comparison)
@@ -23,6 +23,11 @@ A collaborative robot that assists before being spoken to faces two coupled ques
 - **Stage 1 (Early Task Reader):** We compare per-frame image features (**SigLIP so400m**), video features (**VideoMAE-SSv2**, **I3D**), **direct concatenation**, **late fusion**, and a learned **Adaptive Causal Fusion (ACF)** module across **five datasets** that vary widely in how much the static scene reveals the task, always paired with a **scene-only control (S)**.
 - **Ego–Exo LIBERO-Goal Dataset:** We release metadata and annotations for **120 synchronized top-down + chest-mounted clips** of the 10 LIBERO-Goal tasks performed on one shared table (`data/libero_goal_ego_exo/labels.csv`).
 - **Stage 2 (Intention-Token Policy):** We inject the recognised task into **SmolVLA** via a single linear **Intention Adapter** (`1152 → 960`, ~0.25% of policy parameters) placed in the prefix while leaving the language instruction empty.
+
+<p align="center">
+  <img src="docs/assets/fig_pipeline.png" width="98%" alt="PreludeVLA two-stage architecture pipeline">
+  <br><em>Overview of PreludeVLA: complementary frozen visual readers (SigLIP + VideoMAE) recognise the task early from a human video prefix, and a linear adapter passes the predicted goal as a single intention token into SmolVLA when the instruction is empty.</em>
+</p>
 
 ---
 
@@ -138,10 +143,10 @@ Every main experiment follows a pre-registered protocol (`results/prereg_*.md` a
 
 ```bibtex
 @misc{preludevla2026,
-  title  = {Which Visual Reader for Early Task Intention? A Five-Dataset Comparison and an Ego--Exo LIBERO-Goal Dataset},
-  author = {Vu Thi Thu Trang},
+  title  = {PreludeVLA: Visual Readers for Early Human Intention Recognition in Instruction-Free Vision--Language--Action Policies},
+  author = {Vu Thi Thu Trang and Xiem HoangVan and Phong C. H. Nguyen},
   year   = {2026},
-  note   = {PreludeVLA project}
+  url    = {https://github.com/sgdfgnhmjnfd/PreludeVLA}
 }
 ```
 
