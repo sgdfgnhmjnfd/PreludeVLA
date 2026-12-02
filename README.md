@@ -2,7 +2,7 @@
 
 # PreludeVLA
 
-### Visual Readers for Early Human Intention Recognition in Instruction-Free Vision–Language–Action Policies
+### Spatio-Temporal Video Representations for Early Human Intention Recognition in Instruction-Free Vision–Language–Action Policies
 
 [![Policy](https://img.shields.io/badge/policy-SmolVLA-8a2be2?style=flat-square)](#intention-token-on-libero-10)
 [![Encoders](https://img.shields.io/badge/readers-SigLIP%20%2B%20VideoMAE-orange?style=flat-square)](#five-dataset-visual-reader-comparison)
@@ -19,10 +19,13 @@ A collaborative robot that assists before being spoken to faces two coupled ques
 1. **Which frozen visual reader recognises the human's task early — and is it reading motion or just the scene?**
 2. **How can a recognised goal enter a Vision–Language–Action (VLA) policy when the instruction slot is empty?**
 
-**PreludeVLA** addresses both under a unified, pre-registered protocol:
-- **Stage 1 (Early Task Reader):** We compare per-frame image features (**SigLIP so400m**), video features (**VideoMAE-SSv2**, **I3D**), **direct concatenation**, **late fusion**, and a learned **Adaptive Causal Fusion (ACF)** module across **five datasets** that vary widely in how much the static scene reveals the task, always paired with a **scene-only control (S)**.
-- **Ego–Exo LIBERO-Goal Dataset:** We release metadata and annotations for **120 synchronized top-down + chest-mounted clips** of the 10 LIBERO-Goal tasks performed on one shared table (`data/libero_goal_ego_exo/labels.csv`).
-- **Stage 2 (Intention-Token Policy):** We inject the recognised task into **SmolVLA** via a single linear **Intention Adapter** (`1152 → 960`, ~0.25% of policy parameters) placed in the prefix while leaving the language instruction empty.
+**PreludeVLA** positions **spatio-temporal video representation (`VideoMAE-SSv2`)** from an **egocentric (`ego`) viewpoint** as the primary candidate for early human manipulation intention recognition in human–robot collaboration, evaluated systematically against:
+- **Baseline & Scene Control:** Per-frame image features (**SigLIP so400m**, `S+M`) and strict **scene-only (`S`)** controls across **six datasets**.
+- **Viewpoint & Timing Ablations:** Top-down (`exo`) and dual-view (`exo+ego`) vs. primary `ego`, plus causal observation windows (`S`, `Pre`, `On+0.5 s`, `On+1 s`, `p25–p100`) on our new **120-clip ego–exo LIBERO-Goal dataset** (`data/libero_goal_ego_exo/labels.csv`).
+- **Fusion Controls (comparative controls, not the primary claim):** Direct concatenation, late fusion, `I3D`, end-to-end `ACF`, and `ACF-stack`.
+- **Stage 2 (Intention-Token Policy):** A single linear **Intention Adapter** (`1152 → 960`, ~0.25% of policy parameters) injecting the recognised goal into **SmolVLA** when the instruction is empty.
+
+> *Methodological note:* Because the initial LIBERO-Goal pre-registration locked its primary gates (`R0`, `H1`) on `Concat (exo)`, `VideoMAE-SSv2 + ego` is reported transparently as an empirically identified primary candidate pending independent cross-participant and closed-loop (Part B) confirmation.
 
 <p align="center">
   <img src="docs/assets/fig_pipeline.png" width="98%" alt="PreludeVLA two-stage architecture pipeline">
@@ -150,7 +153,7 @@ Every main experiment follows a pre-registered protocol (`results/prereg_*.md` a
 
 ```bibtex
 @misc{preludevla2026,
-  title  = {PreludeVLA: Visual Readers for Early Human Intention Recognition in Instruction-Free Vision--Language--Action Policies},
+  title  = {PreludeVLA: Spatio-Temporal Video Representations for Early Human Intention Recognition in Instruction-Free Vision--Language--Action Policies},
   author = {Vu Thi Thu Trang and Xiem HoangVan and Phong C. H. Nguyen},
   year   = {2026},
   url    = {https://github.com/sgdfgnhmjnfd/PreludeVLA}
