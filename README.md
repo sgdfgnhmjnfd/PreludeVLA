@@ -45,12 +45,17 @@ Frozen features + inner-CV linear classifier, held-out people/scenes/sessions/bl
 | VideoMAE-SSv2 | — | 79.0 (75.3) | **11.9** | 34.0 | 66.7 / **73.3** | **50.8** / 29.2 (**65.8** / 41.7) |
 | I3D | — | — | — | 25.8 | — | — |
 | Concat (SigLIP + I3D) | — | — | — | 37.4 | — | — |
-| **Concat (SigLIP + VideoMAE)** | — | 77.8 (76.5) | — | **43.1** | 58.6 / 69.4\* | 46.7 / 20.8 (58.3 / 30.0) |
-| Late fusion (SigLIP + VideoMAE) | — | **80.2** (**79.0**) | — | — | 69.1\* | — |
-| ACF (end-to-end learned gate) | — | — | — | *in progress* | 31.2 / 44.8\* | — |
-| ACF-stack (OOF probability gating) | — | 71.6 (74.1) | — | — | 50.1 / 69.4\* | — |
+| **Concat (SigLIP + VideoMAE)** | — | 77.8 (76.5) | — | 43.1 (53.5) | 58.6 / 69.4\* | 46.7 / 20.8 (58.3 / 30.0) |
+| Late fusion (SigLIP + VideoMAE) | — | **80.2** (**79.0**) | — | 41.8 (44.2) | 69.1\* | — |
+| ACF (end-to-end learned gate) | — | — | — | 38.5 (36.7) | 31.2 / 44.8\* | — |
+| ACF-stack (OOF probability gating) | — | 71.6 (74.1) | — | **45.0** (48.2) | 50.1 / 69.4\* | — |
 
-*\*Right-hand HABIT cell uses both robot and head cameras. Sources: [`stage18_scene_motion_ego`](results/stage18_scene_motion_ego/bang_3x3.md), [`stage19_temporal`](results/stage19_temporal/bang_so_sanh.md), [`stage21a_goal_recog`](results/stage21a_goal_recog/summary.md), [`stage23b_siglip`](results/stage23b_siglip/bang_so_sanh.md), [`stage24_videomae_breakfast`](results/stage24_videomae_breakfast/summary.md), [`stage27_acf_donut`](results/stage27_acf_donut/summary.md), [`stage27b_acf`](results/stage27b_acf/summary.md).*
+*\*Right-hand HABIT cell uses both robot and head cameras; Breakfast values in parentheses are at `p=50`. Sources: [`stage18_scene_motion_ego`](results/stage18_scene_motion_ego/bang_3x3.md), [`stage19_temporal`](results/stage19_temporal/bang_so_sanh.md), [`stage21a_goal_recog`](results/stage21a_goal_recog/summary.md), [`stage23b_siglip`](results/stage23b_siglip/bang_so_sanh.md), [`stage24_videomae_breakfast`](results/stage24_videomae_breakfast/summary.md), [`stage26_acf_breakfast`](results/stage26_acf_breakfast/summary.md), [`stage27_acf_donut`](results/stage27_acf_donut/summary.md), [`stage27b_acf`](results/stage27b_acf/summary.md).*
+
+<p align="center">
+  <img src="docs/assets/fig_results.png" width="98%" alt="Early causal recognition on LIBERO-Goal and cross-dataset visual reader comparison">
+  <br><em>(a) Strictly causal early recognition on ego–exo LIBERO-Goal (120 clips, LOSO). (b) Cross-dataset reader and fusion comparison across four human benchmarks.</em>
+</p>
 
 **Takeaways:**
 - **No single encoder wins everywhere.** VideoMAE dominates fixed-scene benchmarks (HABIT: 73.3% vs. 47.0% for SigLIP; LIBERO-Goal chest ego view at `p=50`: 65.8% vs. 33.3%, reaching 89.2% at `p=100`, with scene-only at 8.3–15.0% and negative control at 10.3%), whereas SigLIP outperforms VideoMAE on Breakfast where objects cue the dish (40.9% vs. 34.0%, `−7.0 [−12.1, −1.7]`).
