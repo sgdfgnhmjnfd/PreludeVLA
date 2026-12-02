@@ -2,7 +2,7 @@
 
 # PreludeVLA
 
-### Spatio-Temporal Video Representations for Early Human Intention Recognition in Instruction-Free Vision–Language–Action Policies
+### Spatio-Temporal Video Representations for Human Intention Recognition in Instruction-Free Vision–Language–Action Policies
 
 [![Policy](https://img.shields.io/badge/policy-SmolVLA-8a2be2?style=flat-square)](#intention-token-on-libero-10)
 [![Encoders](https://img.shields.io/badge/readers-SigLIP%20%2B%20VideoMAE-orange?style=flat-square)](#five-dataset-visual-reader-comparison)
@@ -153,7 +153,7 @@ Every main experiment follows a pre-registered protocol (`results/prereg_*.md` a
 
 ```bibtex
 @misc{preludevla2026,
-  title  = {PreludeVLA: Spatio-Temporal Video Representations for Early Human Intention Recognition in Instruction-Free Vision--Language--Action Policies},
+  title  = {Spatio-Temporal Video Representations for Human Intention Recognition in Instruction-Free Vision--Language--Action Policies},
   author = {Vu Thi Thu Trang and Xiem HoangVan and Phong C. H. Nguyen},
   year   = {2026},
   url    = {https://github.com/sgdfgnhmjnfd/PreludeVLA}
