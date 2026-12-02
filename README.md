@@ -33,27 +33,29 @@ A collaborative robot that assists before being spoken to faces two coupled ques
 
 ## Key Results
 
-### 1. Five-Dataset Visual Reader Comparison
+### 1. Six-Dataset Visual Reader Comparison
 
-Frozen features + inner-CV linear classifier, held-out people/scenes/blocks, balanced accuracy (%) for EgoIntent/Breakfast/HABIT and accuracy (%) for LIBERO-10 and Shared-Table Human videos.
+Frozen features + inner-CV linear classifier, held-out people/scenes/sessions/blocks, balanced accuracy (%) for EgoIntent/Breakfast/HABIT and accuracy (%) for LIBERO-10, Shared-Table Human videos, and LIBERO-Goal (causal `[t_on, t_end]` LOSO).
 
-| Reader | LIBERO-10 (`p=25`) | Shared Tables (`p=25` / `p=50`) | EgoIntent (`p=50`) | Breakfast (`p=25`) | HABIT Donut (`end-1s`, robot / head) |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Chance | 10.0 | 44.4 | 10.0 | 10.0 | 25.0 |
-| Scene only (SigLIP S) | 91.0 | 42.0 | 11.2 | 30.4 | 27.8 / 27.4 |
-| SigLIP per-frame (S+M) | **99.5** | 71.6 (74.1) | 10.4 | 40.9 | 26.3 / 47.0 |
-| VideoMAE-SSv2 | — | **79.0** (**75.3**) | **11.9** | 34.0 | 66.7 / **73.3** |
-| I3D | — | — | — | 25.8 | — |
-| Concat (SigLIP + I3D) | — | — | — | 37.4 | — |
-| **Concat (SigLIP + VideoMAE)** | — | — | — | **43.1** | 58.6 / 69.4\* |
-| Late fusion (SigLIP + VideoMAE) | — | — | — | — | 69.1\* |
-| ACF (learned causal gate) | — | — | — | *in progress* | 31.2 / 44.8\* |
+| Reader | LIBERO-10 (`p=25`) | Shared Tables (`p=25` / `p=50`) | EgoIntent (`p=50`) | Breakfast (`p=25`) | HABIT Donut (`end-1s`, robot / head) | LIBERO-Goal (`p=25` / `p=50`, ego / exo) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Chance | 10.0 | 44.4 | 10.0 | 10.0 | 25.0 | 10.0 |
+| Scene only (SigLIP S) | 91.0 | 42.0 | 11.2 | 30.4 | 27.8 / 27.4 | 13.3 / 12.5 |
+| SigLIP per-frame (S+M) | **99.5** | 71.6 (74.1) | 10.4 | 40.9 | 26.3 / 47.0 | 28.3 / 17.5 (33.3 / 21.7) |
+| VideoMAE-SSv2 | — | 79.0 (75.3) | **11.9** | 34.0 | 66.7 / **73.3** | **50.8** / 29.2 (**65.8** / 41.7) |
+| I3D | — | — | — | 25.8 | — | — |
+| Concat (SigLIP + I3D) | — | — | — | 37.4 | — | — |
+| **Concat (SigLIP + VideoMAE)** | — | 77.8 (76.5) | — | **43.1** | 58.6 / 69.4\* | 46.7 / 20.8 (58.3 / 30.0) |
+| Late fusion (SigLIP + VideoMAE) | — | **80.2** (**79.0**) | — | — | 69.1\* | — |
+| ACF (end-to-end learned gate) | — | — | — | *in progress* | 31.2 / 44.8\* | — |
+| ACF-stack (OOF probability gating) | — | 71.6 (74.1) | — | — | 50.1 / 69.4\* | — |
 
-*\*Right-hand HABIT cell uses both robot and head cameras. Sources: [`stage18_scene_motion_ego`](results/stage18_scene_motion_ego/bang_3x3.md), [`stage19_temporal`](results/stage19_temporal/bang_so_sanh.md), [`stage23b_siglip`](results/stage23b_siglip/bang_so_sanh.md), [`stage24_videomae_breakfast`](results/stage24_videomae_breakfast/summary.md), [`stage27_acf_donut`](results/stage27_acf_donut/summary.md).*
+*\*Right-hand HABIT cell uses both robot and head cameras. Sources: [`stage18_scene_motion_ego`](results/stage18_scene_motion_ego/bang_3x3.md), [`stage19_temporal`](results/stage19_temporal/bang_so_sanh.md), [`stage21a_goal_recog`](results/stage21a_goal_recog/summary.md), [`stage23b_siglip`](results/stage23b_siglip/bang_so_sanh.md), [`stage24_videomae_breakfast`](results/stage24_videomae_breakfast/summary.md), [`stage27_acf_donut`](results/stage27_acf_donut/summary.md), [`stage27b_acf`](results/stage27b_acf/summary.md).*
 
 **Takeaways:**
-- **No single encoder wins everywhere.** VideoMAE dominates pure gesture recognition on HABIT (73.3% vs. 47.0% for SigLIP), whereas SigLIP outperforms VideoMAE on Breakfast where objects cue the dish (40.9% vs. 34.0%, `−7.0 [−12.1, −1.7]`).
-- **Direct concatenation (SigLIP + VideoMAE) is the most stable choice** (43.1% on Breakfast at `p=25`, 53.5% at `p=50`; 69.4% on HABIT), whereas learned **ACF overfits small datasets** (44.8% on HABIT, `−28.5` vs. VideoMAE, `−24.6` vs. concat). Concatenating SigLIP + I3D does not improve over SigLIP on Breakfast (37.4%, [`stage24_fusion_breakfast`](results/stage24_fusion_breakfast/summary.md)).
+- **No single encoder wins everywhere.** VideoMAE dominates fixed-scene benchmarks (HABIT: 73.3% vs. 47.0% for SigLIP; LIBERO-Goal chest ego view at `p=50`: 65.8% vs. 33.3%, reaching 89.2% at `p=100`, with scene-only at 8.3–15.0% and negative control at 10.3%), whereas SigLIP outperforms VideoMAE on Breakfast where objects cue the dish (40.9% vs. 34.0%, `−7.0 [−12.1, −1.7]`).
+- **Egocentric view strongly outperforms overhead exo on a fixed scene.** On LIBERO-Goal (LOSO, causal `[t_on, t_end]`), chest-mounted ego beats top-down exo across every reader (`VideoMAE` at `p=50`: 65.8% vs. 41.7%; `Concat`: 58.3% vs. 30.0%; pre-registered gates `R0` PASS at 10.0% and `H1` PASS at `+20.0 pp [+12.9, +27.4]`). At `On+0.5 s`, VideoMAE ego reaches 60.0% on the 5 contact-separable goals vs. 35.0% on the 5 transport-dependent goals.
+- **Direct concatenation (SigLIP + VideoMAE) is the most stable choice; learned gating does not beat it.** End-to-end ACF overfits small data (44.8% on HABIT). Even after fixing overfitting via OOF probability stacking (`ACF-stack`: 69.4% HABIT, 74.1% shared tables) or heavier regularization (`ACF-neural-reg`: 69.8% HABIT), all three Bonferroni-corrected pre-registered tests (`H1–H3`) fail against direct concatenation and VideoMAE ([`stage27b_acf`](results/stage27b_acf/summary.md)).
 - **Post-contact recognition, not pre-contact anticipation.** On our shared-table human videos, all tested inputs stay near chance (42–49% vs. 44.4% chance) before first hand–object contact; predictions stabilize `0.5–1.25 s` after contact ([`stage16_scene_motion`](results/stage16_scene_motion/accuracy.csv)).
 
 ---
